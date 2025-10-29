@@ -4,29 +4,31 @@ import droids.Droid;
 import java.util.ArrayList;
 
 public class Battle {
+
     public static String fightOneVsOne(Droid droid1, Droid droid2) {
         StringBuilder log = new StringBuilder();
-        log.append("Бій 1 на 1: " + droid1.getName() + " проти " + droid2.getName() + "\n");
+        log.append("Бій 1 на 1: ").append(droid1.getName()).append(" проти ").append(droid2.getName()).append("\n");
+
+        Droid attacker = droid1, defender = droid2;
+        boolean firstTurn = true;
 
         while (droid1.isAlive() && droid2.isAlive()) {
-            droid2.takeDamage(droid1.getDamage());
-            log.append(droid1.getName() + " атакує " + droid2.getName() + ", здоров'я: " + droid2.getHealth() + "\n");
-            System.out.println(droid1.getName() + " атакує " + droid2.getName() + ", здоров'я: " + droid2.getHealth());
+            defender.takeDamage(attacker.getDamage());
+            log.append(attacker.getName()).append(" атакує ").append(defender.getName())
+                    .append(", здоров'я: ").append(defender.getHealth()).append("\n");
+            System.out.println(attacker.getName() + " атакує " + defender.getName() + ", здоров'я: " + defender.getHealth());
 
-            if (droid2.isAlive()) {
-                droid1.takeDamage(droid2.getDamage());
-                log.append(droid2.getName() + " атакує " + droid1.getName() + ", здоров'я: " + droid1.getHealth() + "\n");
-                System.out.println(droid2.getName() + " атакує " + droid1.getName() + ", здоров'я: " + droid1.getHealth());
-            }
+            if (!defender.isAlive()) break;
+
+            // Міняються ролі
+            Droid temp = attacker;
+            attacker = defender;
+            defender = temp;
         }
 
-        if (droid1.isAlive()) {
-            log.append(droid1.getName() + " переміг!\n");
-            System.out.println(droid1.getName() + " переміг!");
-        } else {
-            log.append(droid2.getName() + " переміг!\n");
-            System.out.println(droid2.getName() + " переміг!");
-        }
+        Droid winner = droid1.isAlive() ? droid1 : droid2;
+        log.append(winner.getName()).append(" переміг!\n");
+        System.out.println(winner.getName() + " переміг!");
         return log.toString();
     }
 
@@ -34,38 +36,36 @@ public class Battle {
         StringBuilder log = new StringBuilder();
         log.append("Командний бій: Команда 1 проти Команди 2\n");
 
-        while (!team1.isEmpty() && !team2.isEmpty()) {
-            Droid droid1 = team1.get(0);
-            Droid droid2 = team2.get(0);
+        ArrayList<Droid> activeTeam1 = new ArrayList<>(team1);
+        ArrayList<Droid> activeTeam2 = new ArrayList<>(team2);
 
-            droid2.takeDamage(droid1.getDamage());
-            log.append(droid1.getName() + " атакує " + droid2.getName() + ", здоров'я: " + droid2.getHealth() + "\n");
-            System.out.println(droid1.getName() + " атакує " + droid2.getName() + ", здоров'я: " + droid2.getHealth());
+        while (!activeTeam1.isEmpty() && !activeTeam2.isEmpty()) {
+            Droid d1 = activeTeam1.get(0);
+            Droid d2 = activeTeam2.get(0);
 
-            if (!droid2.isAlive()) {
-                team2.remove(0);
-            }
+            // Атака: команда 1 → команда 2
+            performAttack(d1, d2, activeTeam2, log);
+            if (activeTeam2.isEmpty()) break;
 
-            if (!team2.isEmpty()) {
-                droid1 = team1.get(0);
-                droid2 = team2.get(0);
-                droid1.takeDamage(droid2.getDamage());
-                log.append(droid2.getName() + " атакує " + droid1.getName() + ", здоров'я: " + droid1.getHealth() + "\n");
-                System.out.println(droid2.getName() + " атакує " + droid1.getName() + ", здоров'я: " + droid1.getHealth());
-
-                if (!droid1.isAlive()) {
-                    team1.remove(0);
-                }
-            }
+            // Атака: команда 2 → команда 1
+            performAttack(d2, d1, activeTeam1, log);
         }
 
-        if (team1.isEmpty()) {
-            log.append("Команда 2 перемогла!\n");
-            System.out.println("Команда 2 перемогла!");
-        } else {
-            log.append("Команда 1 перемогла!\n");
-            System.out.println("Команда 1 перемогла!");
-        }
+        String winner = activeTeam1.isEmpty() ? "Команда 2" : "Команда 1";
+        log.append(winner).append(" перемогла!\n");
+        System.out.println(winner + " перемогла!");
         return log.toString();
+    }
+
+    // Приватний метод для атаки
+    private static void performAttack(Droid attacker, Droid defender, ArrayList<Droid> defenderTeam, StringBuilder log) {
+        defender.takeDamage(attacker.getDamage());
+        log.append(attacker.getName()).append(" атакує ").append(defender.getName())
+                .append(", здоров'я: ").append(defender.getHealth()).append("\n");
+        System.out.println(attacker.getName() + " атакує " + defender.getName() + ", здоров'я: " + defender.getHealth());
+
+        if (!defender.isAlive()) {
+            defenderTeam.remove(0);
+        }
     }
 }
